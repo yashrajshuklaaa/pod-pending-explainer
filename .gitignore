@@ -2,3 +2,7 @@
 *.tfstate*
 .terraform.lock.hcl
 __pycache__/
+terraform/pending-lab-config
+.venv/
+*.pyc
+.pytest_cache/
