@@ -12,6 +12,7 @@ from kubernetes.client.exceptions import ApiException
 from prometheus_client import Counter, start_http_server
 
 from cli import storage_info
+from contract import render_contract
 from diagnose import PRIORITY, diagnose
 from explainer import OVER_SLO, PENDING, TTS, parse   # metric objects live in explainer.py
 from lifecycle import SchedulingTracker, summarize
@@ -84,6 +85,7 @@ def tick(v1, storage, st):
             sched = {k for _, k, _ in parse(cond.message)} if cond.message else None
             d = diagnose(p, nodes, pods, pvcs=pvc_cache[ns], wffc_classes=wffc, scheduler_kinds=sched)
             kind = d.primary or "no_blocker_found"
+            text = render_contract(d)
             items.append((kind, age))
             uid = p.metadata.uid
             if d.agrees is False and st.notified.get(uid) != kind:
@@ -92,11 +94,11 @@ def tick(v1, storage, st):
                 st.notified[uid] = kind
                 ref = f"{ns}/{p.metadata.name}"
                 log.info("PENDING %s [%s] %s", ref, kind, d.explanation.replace("\n", " | "))
-                notify(f":hourglass: {ref} pending ({kind}):\n{d.explanation}")
-            if (p.metadata.annotations or {}).get(ANNOTATION) != d.explanation:
+                notify(f":hourglass: {text}")
+            if (p.metadata.annotations or {}).get(ANNOTATION) != text:
                 try:
                     v1.patch_namespaced_pod(p.metadata.name, ns,
-                                            {"metadata": {"annotations": {ANNOTATION: d.explanation}}})
+                                            {"metadata": {"annotations": {ANNOTATION: text}}})
                 except ApiException as e:
                     log.warning("annotate %s/%s failed: %s", ns, p.metadata.name, e.status)
 

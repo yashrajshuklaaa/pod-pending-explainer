@@ -161,3 +161,7 @@ The most useful contribution is a **real `FailedScheduling` message the tool get
 ---
 
 <p align="center"><i>Understand · Troubleshoot · Resolve</i></p>
+
+## Output contract
+Every answer has the same four lines (cause, fix, confidence), however many cases the engine learns.
+See [`docs/output-contract.md`](docs/output-contract.md). Per-node detail: `--verbose`.

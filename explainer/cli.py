@@ -8,6 +8,7 @@ import sys
 from kubernetes import client, config
 from kubernetes.client.exceptions import ApiException
 
+from contract import render_contract
 from diagnose import diagnose, render_text
 from explainer import parse  # scheduler-message parser, used only as the cross-check
 
@@ -39,6 +40,7 @@ def main(argv=None):
     ap.add_argument("-n", "--namespace", default="default")
     ap.add_argument("--context", default=None, help="kubeconfig context")
     ap.add_argument("--json", action="store_true", help="machine-readable output")
+    ap.add_argument("--verbose", action="store_true", help="add per-node detail")
     a = ap.parse_args(argv)
 
     try:
@@ -63,10 +65,14 @@ def main(argv=None):
 
     if a.json:
         print(json.dumps(d.to_dict(), indent=2, default=str))
-    else:
+    elif a.verbose:
+        print(render_contract(d))
+        print()
         print(render_text(d))
         if msg:
             print(f"\nScheduler said: {msg}")
+    else:
+        print(render_contract(d))
     return 0
 
 
