@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: {app: {{ .Release.Name }}}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {app: {{ .Release.Name }}}
+  template:
+    metadata:
+      labels: {app: {{ .Release.Name }}}
+    spec:
+      {{- if gt (int .Values.gpus) 0 }}
+      nodeSelector:
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+      {{- end }}
+      containers:
+      - name: model
+        image: {{ .Values.image | quote }}
+        ports: [{containerPort: {{ .Values.port }}}]
+        resources:
+          requests: {cpu: {{ .Values.cpu | quote }}, memory: {{ .Values.memory | quote }}}
+          limits:
+            memory: {{ .Values.memory | quote }}
+            {{- if gt (int .Values.gpus) 0 }}
+            nvidia.com/gpu: {{ .Values.gpus }}
+            {{- end }}

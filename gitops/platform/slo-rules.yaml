@@ -1,0 +1,26 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: {name: scheduling-slo, namespace: monitoring}
+spec:
+  groups:
+  - name: scheduling-slo
+    rules:
+    # SLO: 99% of pods scheduled within 60s  (error budget = 1%)
+    - record: scheduling:error_ratio:rate5m
+      expr: 1 - (sum(rate(time_to_schedule_seconds_bucket{le="60.0"}[5m])) / sum(rate(time_to_schedule_seconds_count[5m])))
+    - record: scheduling:error_ratio:rate1h
+      expr: 1 - (sum(rate(time_to_schedule_seconds_bucket{le="60.0"}[1h])) / sum(rate(time_to_schedule_seconds_count[1h])))
+    - alert: SchedulingSLOFastBurn
+      expr: scheduling:error_ratio:rate5m > (14.4 * 0.01) and scheduling:error_ratio:rate1h > (14.4 * 0.01)
+      for: 2m
+      labels: {severity: page}
+      annotations:
+        summary: Pod scheduling SLO is burning error budget 14x too fast
+        runbook: https://github.com/yashrajshuklaaa/pod-pending-explainer/blob/main/docs/runbook-pods-pending.md
+    - alert: PodsStuckPending
+      expr: sum(pending_pods_over_slo) > 0
+      for: 1m
+      labels: {severity: warning}
+      annotations:
+        summary: "{{ $value }} pod(s) pending longer than the 60s scheduling SLO"
+        runbook: https://github.com/yashrajshuklaaa/pod-pending-explainer/blob/main/docs/runbook-pods-pending.md

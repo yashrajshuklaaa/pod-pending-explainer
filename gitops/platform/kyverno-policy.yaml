@@ -1,0 +1,25 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-requests
+  annotations:
+    policies.kyverno.io/title: Require CPU and memory requests
+    policies.kyverno.io/description: Pods without requests are a common root cause of bad scheduling and noisy neighbours.
+spec:
+  rules:
+  - name: check-requests
+    match:
+      any:
+      - resources:
+          kinds: [Pod]
+          namespaces: [workloads]
+    validate:
+      failureAction: Enforce
+      message: "CPU and memory requests are required (resources.requests.cpu / memory)."
+      pattern:
+        spec:
+          containers:
+          - resources:
+              requests:
+                cpu: "?*"
+                memory: "?*"

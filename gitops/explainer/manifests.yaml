@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: explainer, namespace: explainer}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: explainer}
+rules:
+- apiGroups: [""]
+  resources: [pods]
+  verbs: [get, list, watch, patch]
+- apiGroups: [""]
+  resources: [nodes]
+  verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: explainer}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: explainer}
+subjects: [{kind: ServiceAccount, name: explainer, namespace: explainer}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: explainer, namespace: explainer, labels: {app: explainer}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: explainer}}
+  template:
+    metadata: {labels: {app: explainer}}
+    spec:
+      serviceAccountName: explainer
+      containers:
+      - name: explainer
+        image: explainer:dev
+        imagePullPolicy: IfNotPresent
+        ports: [{name: metrics, containerPort: 8000}]
+        env:
+        - {name: PENDING_AFTER_SECONDS, value: "20"}
+        - {name: SLO_SECONDS, value: "60"}
+        # - {name: WEBHOOK_URL, value: "https://hooks.slack.com/services/..."}
+        resources:
+          requests: {cpu: 20m, memory: 64Mi}
+          limits: {memory: 128Mi}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: explainer, namespace: explainer, labels: {app: explainer}}
+spec:
+  selector: {app: explainer}
+  ports: [{name: metrics, port: 8000, targetPort: metrics}]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: explainer, namespace: explainer}
+spec:
+  selector: {matchLabels: {app: explainer}}
+  endpoints: [{port: metrics, interval: 10s}]

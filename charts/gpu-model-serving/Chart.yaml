@@ -1,0 +1,4 @@
+apiVersion: v2
+name: gpu-model-serving
+description: Golden path - deploy a GPU model-serving workload with sane defaults
+version: 0.1.0

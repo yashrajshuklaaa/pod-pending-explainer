@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: explainer
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/yashrajshuklaaa/pod-pending-explainer.git
+    targetRevision: main
+    path: gitops/explainer
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: explainer
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}
+    syncOptions: [CreateNamespace=true, SkipDryRunOnMissingResource=true]
+    retry: {limit: 20, backoff: {duration: 10s, factor: 2, maxDuration: 3m}}

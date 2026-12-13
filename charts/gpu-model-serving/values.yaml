@@ -1,0 +1,8 @@
+image: nginx:1.27-alpine   # replace with your model server image
+replicas: 1
+gpus: 1                    # set 0 for CPU-only
+port: 80
+cpu: 100m
+memory: 128Mi
+nodeSelector:
+  accelerator: nvidia-fake

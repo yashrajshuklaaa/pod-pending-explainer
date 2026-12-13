@@ -1,0 +1,31 @@
+apiVersion: v1
+data:
+  pending-pods.json: |
+    {
+      "title": "Pending Pods & Scheduling SLO", "uid": "pending-pods", "schemaVersion": 39,
+      "refresh": "10s", "time": {"from": "now-30m", "to": "now"},
+      "panels": [
+        {"id": 1, "type": "timeseries", "title": "Pending pods by reason", "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "prometheus"},
+         "targets": [{"refId": "A", "expr": "pending_pods_by_reason > 0", "legendFormat": "{{reason}}"}]},
+        {"id": 2, "type": "timeseries", "title": "Time to schedule p95 (seconds)", "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+         "datasource": {"type": "prometheus", "uid": "prometheus"},
+         "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(time_to_schedule_seconds_bucket[5m])))", "legendFormat": "p95"}]},
+        {"id": 3, "type": "stat", "title": "Pods pending longer than SLO (60s)", "gridPos": {"x": 0, "y": 8, "w": 8, "h": 5},
+         "datasource": {"type": "prometheus", "uid": "prometheus"},
+         "targets": [{"refId": "A", "expr": "sum(pending_pods_over_slo)"}]},
+        {"id": 4, "type": "stat", "title": "Scheduled within 60s (last 30m)", "gridPos": {"x": 8, "y": 8, "w": 8, "h": 5},
+         "datasource": {"type": "prometheus", "uid": "prometheus"},
+         "fieldConfig": {"defaults": {"unit": "percentunit"}},
+         "targets": [{"refId": "A", "expr": "sum(increase(time_to_schedule_seconds_bucket{le=\"60.0\"}[30m])) / sum(increase(time_to_schedule_seconds_count[30m]))"}]},
+        {"id": 5, "type": "logs", "title": "Explainer logs (Loki)", "gridPos": {"x": 0, "y": 13, "w": 24, "h": 9},
+         "datasource": {"type": "loki", "uid": "loki"},
+         "targets": [{"refId": "A", "expr": "{namespace=\"explainer\"}"}]}
+      ]
+    }
+kind: ConfigMap
+metadata:
+  labels:
+    grafana_dashboard: "1"
+  name: pending-dashboard
+  namespace: monitoring
