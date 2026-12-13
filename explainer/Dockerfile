@@ -1,5 +1,6 @@
 FROM python:3.12-slim
-RUN pip install --no-cache-dir kubernetes prometheus-client
-COPY explainer.py /app/explainer.py
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+COPY explainer.py diagnose.py lifecycle.py cli.py controller.py /app/
 USER 65534
-CMD ["python", "-u", "/app/explainer.py"]
+CMD ["python", "-u", "/app/controller.py"]
