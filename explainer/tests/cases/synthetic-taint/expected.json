@@ -1,0 +1,6 @@
+{
+  "reason": "untolerated_taint",
+  "fix_contains": "toleration",
+  "agrees": true,
+  "confidence": "high"
+}

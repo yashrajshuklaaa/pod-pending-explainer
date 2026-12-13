@@ -1,0 +1,191 @@
+{
+  "pod": {
+    "metadata": {
+      "name": "big",
+      "namespace": "workloads",
+      "uid": "workloads-big"
+    },
+    "spec": {
+      "containers": [
+        {
+          "name": "c",
+          "resources": {
+            "requests": {
+              "cpu": "3"
+            }
+          }
+        }
+      ],
+      "tolerations": [
+        {
+          "operator": "Exists"
+        }
+      ]
+    },
+    "status": {
+      "phase": "Pending"
+    }
+  },
+  "nodes": [
+    {
+      "metadata": {
+        "name": "pending-lab-control-plane",
+        "labels": {
+          "kubernetes.io/hostname": "pending-lab-control-plane"
+        }
+      },
+      "spec": {
+        "taints": [
+          {
+            "key": "node-role.kubernetes.io/control-plane",
+            "effect": "NoSchedule"
+          }
+        ]
+      },
+      "status": {
+        "allocatable": {
+          "cpu": "2",
+          "memory": "8Gi",
+          "pods": "110"
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "pending-lab-worker",
+        "labels": {
+          "kubernetes.io/hostname": "pending-lab-worker",
+          "accelerator": "nvidia-fake"
+        }
+      },
+      "spec": {
+        "taints": []
+      },
+      "status": {
+        "allocatable": {
+          "cpu": "4",
+          "memory": "8Gi",
+          "pods": "110",
+          "nvidia.com/gpu": "2"
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "pending-lab-worker2",
+        "labels": {
+          "kubernetes.io/hostname": "pending-lab-worker2",
+          "accelerator": "nvidia-fake"
+        }
+      },
+      "spec": {
+        "taints": []
+      },
+      "status": {
+        "allocatable": {
+          "cpu": "4",
+          "memory": "8Gi",
+          "pods": "110",
+          "nvidia.com/gpu": "2"
+        }
+      }
+    },
+    {
+      "metadata": {
+        "name": "pending-lab-worker3",
+        "labels": {
+          "kubernetes.io/hostname": "pending-lab-worker3"
+        }
+      },
+      "spec": {
+        "taints": [
+          {
+            "key": "team",
+            "value": "batch",
+            "effect": "NoSchedule"
+          }
+        ]
+      },
+      "status": {
+        "allocatable": {
+          "cpu": "4",
+          "memory": "8Gi",
+          "pods": "110"
+        }
+      }
+    }
+  ],
+  "pods": [
+    {
+      "metadata": {
+        "name": "r1",
+        "namespace": "workloads",
+        "uid": "workloads-r1"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "resources": {
+              "requests": {
+                "cpu": "2"
+              }
+            }
+          }
+        ],
+        "nodeName": "pending-lab-worker"
+      },
+      "status": {
+        "phase": "Running"
+      }
+    },
+    {
+      "metadata": {
+        "name": "r2",
+        "namespace": "workloads",
+        "uid": "workloads-r2"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "resources": {
+              "requests": {
+                "cpu": "2"
+              }
+            }
+          }
+        ],
+        "nodeName": "pending-lab-worker2"
+      },
+      "status": {
+        "phase": "Running"
+      }
+    },
+    {
+      "metadata": {
+        "name": "r3",
+        "namespace": "workloads",
+        "uid": "workloads-r3"
+      },
+      "spec": {
+        "containers": [
+          {
+            "name": "c",
+            "resources": {
+              "requests": {
+                "cpu": "2"
+              }
+            }
+          }
+        ],
+        "nodeName": "pending-lab-worker3"
+      },
+      "status": {
+        "phase": "Running"
+      }
+    }
+  ],
+  "pvcs": [],
+  "wffc_classes": []
+}

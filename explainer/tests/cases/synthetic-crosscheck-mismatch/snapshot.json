@@ -1,0 +1,47 @@
+{
+  "pod": {
+    "metadata": {
+      "name": "odd",
+      "namespace": "workloads",
+      "uid": "workloads-odd"
+    },
+    "spec": {
+      "containers": [
+        {
+          "name": "c",
+          "resources": {
+            "requests": {
+              "cpu": "100m"
+            }
+          }
+        }
+      ]
+    },
+    "status": {
+      "phase": "Pending"
+    }
+  },
+  "nodes": [
+    {
+      "metadata": {
+        "name": "w1",
+        "labels": {
+          "kubernetes.io/hostname": "w1"
+        }
+      },
+      "spec": {
+        "taints": []
+      },
+      "status": {
+        "allocatable": {
+          "cpu": "4",
+          "memory": "8Gi",
+          "pods": "110"
+        }
+      }
+    }
+  ],
+  "pods": [],
+  "pvcs": [],
+  "wffc_classes": []
+}

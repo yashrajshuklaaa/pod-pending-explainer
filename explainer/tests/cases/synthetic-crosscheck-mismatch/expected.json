@@ -1,0 +1,6 @@
+{
+  "reason": "no_blocker_found",
+  "fix_contains": "--verbose",
+  "agrees": false,
+  "confidence": "low"
+}

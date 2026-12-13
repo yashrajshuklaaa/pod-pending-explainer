@@ -1,0 +1,6 @@
+{
+  "reason": "insufficient_gpu",
+  "fix_contains": "bigger nodes",
+  "agrees": true,
+  "confidence": "high"
+}

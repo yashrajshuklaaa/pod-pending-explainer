@@ -1,0 +1,6 @@
+{
+  "reason": "insufficient_gpu",
+  "fix_contains": "reduce the request to 1",
+  "agrees": true,
+  "confidence": "high"
+}
