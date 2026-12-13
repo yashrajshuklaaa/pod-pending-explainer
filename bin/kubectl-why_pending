@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# kubectl plugin: put this file on your PATH, then run:  kubectl why-pending <pod> -n <ns>
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+exec "${PYTHON:-python3}" "$HERE/../explainer/cli.py" "$@"
